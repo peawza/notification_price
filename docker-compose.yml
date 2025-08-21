@@ -1,0 +1,23 @@
+services:
+  eth-triggers-api:
+    build: .
+    container_name: eth-triggers-api
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Bangkok
+    ports:
+      - "8000:8000"
+    # Mount config so you can edit levels & Telegram token without rebuilding
+    volumes:
+      - ./config.yaml:/app/config.yaml:rw
+
+  # Optional: run only the websocket worker (no API)
+  eth-triggers-worker:
+    build: .
+    container_name: eth-triggers-worker
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Bangkok
+    command: ["python", "eth_realtime_triggers.py"]
+    volumes:
+      - ./config.yaml:/app/config.yaml:rw

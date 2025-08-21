@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ETH Strategy – Config UI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ["Inter","ui-sans-serif","system-ui","-apple-system","Segoe UI","Roboto","Helvetica","Arial","Noto Sans","sans-serif"] }}}};
+  </script>
+  <style>
+    ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:9999px}::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <div class="max-w-6xl mx-auto p-6 space-y-6">
+    <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <h1 class="text-2xl md:text-3xl font-bold tracking-tight">ETH Strategy – Config UI</h1>
+      <div class="flex items-center gap-2">
+        <button id="btn-refresh" class="px-3 py-2 rounded-xl bg-white border border-slate-200 shadow-sm hover:bg-slate-50">Refresh</button>
+        <button id="btn-start" class="px-3 py-2 rounded-xl bg-emerald-600 text-white shadow hover:bg-emerald-700">Start</button>
+        <button id="btn-stop" class="px-3 py-2 rounded-xl bg-rose-600 text-white shadow hover:bg-rose-700">Stop</button>
+      </div>
+    </header>
+
+    <!-- Status -->
+    <section class="grid md:grid-cols-2 gap-6">
+      <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Runtime Status</h2>
+          <span id="pill-running" class="inline-flex items-center gap-1 text-sm px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">—</span>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-4">
+          <div><div class="text-xs uppercase text-slate-500">Last Price</div><div id="val-price" class="text-xl font-semibold">–</div></div>
+          <div><div class="text-xs uppercase text-slate-500">RSI (14)</div><div id="val-rsi" class="text-xl font-semibold">–</div></div>
+        </div>
+        <div class="mt-4 text-sm text-slate-600 grid grid-cols-2 gap-2">
+          <div>Symbol: <span id="val-symbol" class="font-medium">–</span></div>
+          <div>Interval: <span id="val-interval" class="font-medium">–</span></div>
+          <div>Higher TF: <span id="val-higher" class="font-medium">–</span></div>
+          <div>Notify Cooldown: <span id="val-notify" class="font-medium">–</span></div>
+        </div>
+      </div>
+
+      <!-- Basics & Telegram -->
+      <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-5 space-y-4">
+        <h2 class="text-lg font-semibold">Basics & Telegram</h2>
+        <form id="form-basics" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <label class="block"><span class="text-sm text-slate-600">SYMBOL</span>
+            <input id="in-symbol" type="text" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" placeholder="ethusdt" />
+          </label>
+          <label class="block"><span class="text-sm text-slate-600">INTERVAL</span>
+            <input id="in-interval" type="text" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" placeholder="1m / 1h" />
+          </label>
+          <label class="block"><span class="text-sm text-slate-600">HIGHER_TF</span>
+            <input id="in-higher" type="text" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" placeholder="4h / 1d" />
+          </label>
+          <div class="md:col-span-3 flex items-center gap-2">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 text-white hover:bg-slate-900">Save Basics</button>
+            <span class="text-sm text-slate-500">จะรีคอนเน็กต์อัตโนมัติเมื่อเปลี่ยน SYMBOL/INTERVAL</span>
+          </div>
+        </form>
+
+        <form id="form-telegram" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <label class="block md:col-span-2"><span class="text-sm text-slate-600">TG_TOKEN</span>
+            <input id="in-tg-token" type="password" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" placeholder="(leave blank to keep)" />
+          </label>
+          <label class="block"><span class="text-sm text-slate-600">TG_CHAT</span>
+            <input id="in-tg-chat" type="text" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" placeholder="123..., -100..., @channel" />
+          </label>
+          <div class="md:col-span-3">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700">Save Telegram</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Indicators / Sideway / Strategy -->
+    <section class="grid md:grid-cols-3 gap-6">
+      <!-- Indicators -->
+      <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-5">
+        <h2 class="text-lg font-semibold">Indicators</h2>
+        <form id="form-indicators" class="mt-4 grid grid-cols-2 gap-4">
+          <label class="block"><span class="text-sm">EMA_FAST</span><input id="in-ema-fast" type="number" class="mt-1 w-full rounded-xl border px-3 py-2" value="50"/></label>
+          <label class="block"><span class="text-sm">EMA_SLOW</span><input id="in-ema-slow" type="number" class="mt-1 w-full rounded-xl border px-3 py-2" value="200"/></label>
+          <label class="block"><span class="text-sm">RSI_PERIOD</span><input id="in-rsi" type="number" class="mt-1 w-full rounded-xl border px-3 py-2" value="14"/></label>
+          <label class="block"><span class="text-sm">ADX_PERIOD</span><input id="in-adx" type="number" class="mt-1 w-full rounded-xl border px-3 py-2" value="14"/></label>
+          <label class="block"><span class="text-sm">ATR_PERIOD</span><input id="in-atr" type="number" class="mt-1 w-full rounded-xl border px-3 py-2" value="14"/></label>
+          <label class="block"><span class="text-sm">VOL_MA_PERIOD</span><input id="in-vol" type="number" class="mt-1 w-full rounded-xl border px-3 py-2" value="20"/></label>
+          <div class="col-span-2">
+            <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700" type="submit">Save Indicators</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sideway Filter -->
+      <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-5">
+        <h2 class="text-lg font-semibold">Sideway Filter</h2>
+        <form id="form-sideway" class="mt-4 grid grid-cols-2 gap-4">
+          <label class="block"><span class="text-sm">SIDEWAY_ADX_THRESHOLD</span><input id="in-swx-adx" type="number" step="0.1" class="mt-1 w-full rounded-xl border px-3 py-2" value="20"/></label>
+          <label class="block"><span class="text-sm">SIDEWAY_EMA_DISTANCE</span><input id="in-swx-ema" type="number" step="0.001" class="mt-1 w-full rounded-xl border px-3 py-2" value="0.02"/></label>
+          <label class="block"><span class="text-sm">SIDEWAY_ATR_THRESHOLD_PCT</span><input id="in-swx-atr" type="number" step="0.001" class="mt-1 w-full rounded-xl border px-3 py-2" value="0.01"/></label>
+          <label class="block"><span class="text-sm">ADX_STRONG</span><input id="in-adx-strong" type="number" step="0.1" class="mt-1 w-full rounded-xl border px-3 py-2" value="25"/></label>
+          <div class="col-span-2">
+            <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700" type="submit">Save Sideway Filter</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Strategy / RR / SR‑Flip / Notify -->
+      <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-5">
+        <h2 class="text-lg font-semibold">Strategy & RR</h2>
+        <form id="form-strategy" class="mt-4 grid grid-cols-2 gap-4">
+          <label class="block"><span class="text-sm">RR_TREND</span><input id="in-rr-trend" type="number" step="0.1" class="mt-1 w-full rounded-xl border px-3 py-2" value="1.5"/></label>
+          <label class="block"><span class="text-sm">RR_TREND_STRONG</span><input id="in-rr-strong" type="number" step="0.1" class="mt-1 w-full rounded-xl border px-3 py-2" value="2.0"/></label>
+          <label class="block"><span class="text-sm">RR_SIDEWAY</span><input id="in-rr-side" type="number" step="0.1" class="mt-1 w-full rounded-xl border px-3 py-2" value="1.0"/></label>
+          <label class="block"><span class="text-sm">SR_RETEST_TOLERANCE</span><input id="in-retol" type="number" step="0.0001" class="mt-1 w-full rounded-xl border px-3 py-2" value="0.0015"/></label>
+          <label class="block"><span class="text-sm">TIME_EXIT_BARS</span><input id="in-time-exit" type="number" class="mt-1 w-full rounded-xl border px-3 py-2" value="120"/></label>
+          <label class="block"><span class="text-sm">NOTIFY_COOLDOWN_SEC</span><input id="in-notify" type="number" class="mt-1 w-full rounded-xl border px-3 py-2" value="180"/></label>
+          <div class="col-span-2">
+            <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700" type="submit">Save Strategy</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-6 hidden"></div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin;
+    const $ = (s)=>document.querySelector(s);
+    const elRunning=$('#pill-running'), elPrice=$('#val-price'), elRsi=$('#val-rsi'),
+          elSymbol=$('#val-symbol'), elInterval=$('#val-interval'), elHigher=$('#val-higher'),
+          elNotify=$('#val-notify');
+
+    const btnRefresh=$('#btn-refresh'), btnStart=$('#btn-start'), btnStop=$('#btn-stop');
+
+    const inSymbol=$('#in-symbol'), inInterval=$('#in-interval'), inHigher=$('#in-higher');
+    const inTgToken=$('#in-tg-token'), inTgChat=$('#in-tg-chat');
+
+    // indicators
+    const inEmaFast=$('#in-ema-fast'), inEmaSlow=$('#in-ema-slow'), inRsi=$('#in-rsi'),
+          inAdx=$('#in-adx'), inAtr=$('#in-atr'), inVol=$('#in-vol');
+
+    // sideway
+    const inSwxAdx=$('#in-swx-adx'), inSwxEma=$('#in-swx-ema'), inSwxAtr=$('#in-swx-atr'), inAdxStrong=$('#in-adx-strong');
+
+    // strategy
+    const inRRtrend=$('#in-rr-trend'), inRRstrong=$('#in-rr-strong'), inRRside=$('#in-rr-side'),
+          inReTol=$('#in-retol'), inTimeExit=$('#in-time-exit'), inNotify=$('#in-notify');
+
+    function toast(msg, type='ok'){
+      const el=$('#toast');
+      el.className='fixed left-1/2 -translate-x-1/2 bottom-6 px-4 py-2 rounded-xl shadow text-white hidden';
+      el.classList.remove('hidden');
+      el.classList.add(type==='ok'?'bg-emerald-600':type==='warn'?'bg-amber-600':'bg-rose-600');
+      el.textContent=msg; clearTimeout(el._t); el._t=setTimeout(()=>el.classList.add('hidden'),2500);
+    }
+    async function api(path, opts={}){
+      const res=await fetch(API_BASE+path,{headers:{'Content-Type':'application/json'},...opts});
+      if(!res.ok){let d='';try{d=(await res.json()).detail||''}catch{} throw new Error(`${res.status} ${res.statusText} ${d}`)}
+      return res.json();
+    }
+    function setPill(run){ elRunning.textContent=run?'RUNNING':'STOPPED';
+      elRunning.className='inline-flex items-center gap-1 text-sm px-2.5 py-1 rounded-full '+(run?'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200':'bg-rose-50 text-rose-700 ring-1 ring-rose-200');}
+    function n(x, d=4){ return x==null?'–':Number(x).toLocaleString(undefined,{maximumFractionDigits:d}); }
+
+    async function loadStatus(){
+      try{
+        const s=await api('/status');
+        setPill(s.running);
+        elPrice.textContent=n(s.price,4);
+        elRsi.textContent=n(s.rsi,1);
+        const c=s.config;
+        elSymbol.textContent=c.SYMBOL; elInterval.textContent=c.INTERVAL; elHigher.textContent=c.HIGHER_TF;
+        elNotify.textContent=c.NOTIFY_COOLDOWN_SEC;
+        // fill forms with current config
+        inSymbol.value=c.SYMBOL; inInterval.value=c.INTERVAL; inHigher.value=c.HIGHER_TF;
+        inEmaFast.value=c.EMA_FAST; inEmaSlow.value=c.EMA_SLOW; inRsi.value=c.RSI_PERIOD;
+        inAdx.value=c.ADX_PERIOD; inAtr.value=c.ATR_PERIOD; inVol.value=c.VOL_MA_PERIOD;
+        inSwxAdx.value=c.SIDEWAY_ADX_THRESHOLD; inSwxEma.value=c.SIDEWAY_EMA_DISTANCE;
+        inSwxAtr.value=c.SIDEWAY_ATR_THRESHOLD_PCT; inAdxStrong.value=c.ADX_STRONG;
+        inRRtrend.value=c.RR_TREND; inRRstrong.value=c.RR_TREND_STRONG; inRRside.value=c.RR_SIDEWAY;
+        inReTol.value=c.SR_RETEST_TOLERANCE; inTimeExit.value=c.TIME_EXIT_BARS; inNotify.value=c.NOTIFY_COOLDOWN_SEC;
+        $('#in-tg-chat').value = c.TG_CHAT || '';
+      }catch(e){ toast('Load failed: '+e.message,'err'); }
+    }
+
+    // buttons
+    btnRefresh.onclick=loadStatus;
+    btnStart.onclick=async()=>{ try{await api('/start',{method:'POST'}); toast('Runner started'); loadStatus();}catch(e){toast(e.message,'err')} };
+    btnStop.onclick=async()=>{ try{await api('/stop',{method:'POST'}); toast('Runner stopped'); loadStatus();}catch(e){toast(e.message,'err')} };
+
+    // forms
+    $('#form-basics').onsubmit=async(ev)=>{ ev.preventDefault();
+      const body={SYMBOL:inSymbol.value.trim()||undefined, INTERVAL:inInterval.value.trim()||undefined, HIGHER_TF:inHigher.value.trim()||undefined};
+      try{ await api('/config/basics',{method:'PATCH',body:JSON.stringify(body)}); toast('Basics updated'); loadStatus(); }catch(e){toast(e.message,'err')}
+    };
+
+    $('#form-telegram').onsubmit=async(ev)=>{ ev.preventDefault();
+      const body={}; if(inTgToken.value) body.TG_TOKEN=inTgToken.value.trim(); if(inTgChat.value) body.TG_CHAT=inTgChat.value.trim();
+      if(!Object.keys(body).length) return toast('Provide TG_TOKEN and/or TG_CHAT','warn');
+      try{ await api('/config/telegram',{method:'PATCH',body:JSON.stringify(body)}); toast('Telegram updated'); inTgToken.value=''; loadStatus(); }catch(e){toast(e.message,'err')}
+    };
+
+    $('#form-indicators').onsubmit=async(ev)=>{ ev.preventDefault();
+      const body={
+        EMA_FAST:+inEmaFast.value, EMA_SLOW:+inEmaSlow.value, RSI_PERIOD:+inRsi.value,
+        ADX_PERIOD:+inAdx.value, ATR_PERIOD:+inAtr.value, VOL_MA_PERIOD:+inVol.value,
+        INTERVAL: inInterval.value.trim()||undefined, HIGHER_TF: inHigher.value.trim()||undefined
+      };
+      try{ await api('/config/indicators',{method:'PATCH',body:JSON.stringify(body)}); toast('Indicators updated'); loadStatus(); }catch(e){toast(e.message,'err')}
+    };
+
+    $('#form-sideway').onsubmit=async(ev)=>{ ev.preventDefault();
+      const body={
+        SIDEWAY_ADX_THRESHOLD:+inSwxAdx.value, SIDEWAY_EMA_DISTANCE:+inSwxEma.value,
+        SIDEWAY_ATR_THRESHOLD_PCT:+inSwxAtr.value, ADX_STRONG:+inAdxStrong.value
+      };
+      try{ await api('/config/sideway',{method:'PATCH',body:JSON.stringify(body)}); toast('Sideway filter updated'); loadStatus(); }catch(e){toast(e.message,'err')}
+    };
+
+    $('#form-strategy').onsubmit=async(ev)=>{ ev.preventDefault();
+      const body={
+        RR_TREND:+inRRtrend.value, RR_TREND_STRONG:+inRRstrong.value, RR_SIDEWAY:+inRRside.value,
+        SR_RETEST_TOLERANCE:+inReTol.value, TIME_EXIT_BARS:+inTimeExit.value, NOTIFY_COOLDOWN_SEC:+inNotify.value
+      };
+      try{ await api('/config/strategy',{method:'PATCH',body:JSON.stringify(body)}); toast('Strategy updated'); loadStatus(); }catch(e){toast(e.message,'err')}
+    };
+
+    // init
+    loadStatus(); setInterval(loadStatus, 5000);
+  </script>
+</body>
+</html>

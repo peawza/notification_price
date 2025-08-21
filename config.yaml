@@ -1,0 +1,40 @@
+# ── Symbol & Interval ──
+SYMBOL: ethusdt
+INTERVAL: 1m   # ใช้ 1 นาทีสำหรับ realtime แต่สามารถยืดเป็น 1h ได้ถ้าต้อง backtest
+# ── Telegram ──
+TG_TOKEN: "8041329602:AAGHKlrAC-PwSaHKqCSq7yqNkUDJLmOPte0"
+TG_CHAT: "1486773688"
+
+# ── Auto Start ──
+AUTOSTART: true
+
+# ── Indicators Config ──
+EMA_FAST: 50
+EMA_SLOW: 200
+RSI_PERIOD: 14
+ADX_PERIOD: 14
+ATR_PERIOD: 14
+VOL_MA_PERIOD: 20
+
+# ── MTF Confirm ──
+PRIMARY_TF: 1h
+HIGHER_TF: 4h
+CONFIRM_TF: 1d
+
+# ── Sideway Filter ──
+SIDEWAY_ADX_THRESHOLD: 20        # ถ้า ADX < 20 ถือว่า sideway
+SIDEWAY_EMA_DISTANCE: 0.02       # (|EMA50-EMA200| / Price) < 2% = sideway
+SIDEWAY_ATR_THRESHOLD_PCT: 0.30  # ATR% ต่ำกว่า 30% = sideway
+
+# ── Adaptive Strategy ──
+RR_TREND: 1.5   # ใช้เมื่อ Trend ชัด
+RR_SIDEWAY: 1.0 # ใช้เมื่อ Sideway
+
+# ── SR Flip Config ──
+SR_RETEST_TOLERANCE: 0.0015   # ±0.15% tolerance
+SR_VOLUME_MULTIPLIER: 1.2     # ต้องมี Vol > 1.2 เท่าของ avg20
+
+# ── Risk Management ──
+MAX_POSITION_SIZE: 0.05   # 5% ของ equity ต่อ trade
+STOPLOSS_ATR_MULTIPLIER: 1.0
+TAKEPROFIT_ATR_MULTIPLIER: 1.5
